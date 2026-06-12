@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>名前と記録機能付き写真電卓</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 360px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 写真エリア */
+        .photo-area {
+            background-color: #eaedf1;
+            height: 180px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .photo-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-input-label {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* 名前とスコア記録エリア */
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background-color: #f8f9fa;
+            padding: 12px;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .player-box {
+            text-align: center;
+            width: 45%;
+        }
+
+        .player-name {
+            width: 90%;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 4px;
+            margin-bottom: 5px;
+            background-color: #fff;
+        }
+
+        .score-display {
+            font-size: 20px;
+            font-weight: bold;
+            color: #007aff;
+            background-color: #e1f0ff;
+            padding: 6px;
+            border-radius: 8px;
+            min-height: 24px;
+            word-break: break-all;
+        }
+
+        .add-btn {
+            margin-top: 5px;
+            width: 100%;
+            padding: 6px;
+            font-size: 12px;
+            background-color: #34c759;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .add-btn:active { transform: scale(0.95); }
+
+        /* 電卓エリア */
+        .calculator {
+            padding: 15px;
+        }
+
+        .display {
+            width: 100%;
+            height: 55px;
+            background-color: #222;
+            color: #fff;
+            text-align: right;
+            font-size: 28px;
+            border: none;
+            border-radius: 10px;
+            padding: 10px;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        button.calc-btn {
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button.calc-btn:active { transform: scale(0.95); }
+
+        .num { background-color: #f1f3f5; color: #333; }
+        .op { background-color: #ff9f0a; color: white; }
+        .clear { background-color: #a5a5a5; color: black; }
+        .equal { background-color: #ff9f0a; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="photo-area">
+        <img id="preview" src="" style="display: none;">
+        <label for="file-input" class="file-input-label" id="upload-btn">写真をえらぶ</label>
+        <input type="file" id="file-input" accept="image/*">
+    </div>
+
+    <div class="score-board">
+        <div class="player-box">
+            <input type="text" class="player-name" value="自分">
+            <div class="score-display" id="score-p1">0</div>
+            <button class="add-btn" onclick="sendToPlayer('score-p1')">答えを入れる</button>
+        </div>
+        <div class="player-box">
+            <input type="text" class="player-name" value="相手">
+            <div class="score-display" id="score-p2">0</div>
+            <button class="add-btn" onclick="sendToPlayer('score-p2')">答えを入れる</button>
+        </div>
+    </div>
+
+    <div class="calculator">
+        <input type="text" class="display" id="result" readonly value="0">
+        <div class="buttons">
+            <button class="calc-btn clear" onclick="clearDisplay()">C</button>
+            <button class="calc-btn num" onclick="appendValue('/')">/</button>
+            <button class="calc-btn num" onclick="appendValue('*')">×</button>
+            <button class="calc-btn num" onclick="appendValue('-')">-</button>
+            
+            <button class="calc-btn num" onclick="appendValue('7')">7</button>
+            <button class="calc-btn num" onclick="appendValue('8')">8</button>
+            <button class="calc-btn num" onclick="appendValue('9')">9</button>
+            <button class="calc-btn op" onclick="appendValue('+')">+</button>
+            
+            <button class="calc-btn num" onclick="appendValue('4')">4</button>
+            <button class="calc-btn num" onclick="appendValue('5')">5</button>
+            <button class="calc-btn num" onclick="appendValue('6')">6</button>
+            <button class="calc-btn num" onclick="appendValue('.')">.</button>
+            
+            <button class="calc-btn num" onclick="appendValue('1')">1</button>
+            <button class="calc-btn num" onclick="appendValue('2')">2</button>
+            <button class="calc-btn num" onclick="appendValue('3')">3</button>
+            <button class="calc-btn equal" onclick="calculate()">=</button>
+            
+            <button class="calc-btn num" style="grid-column: span 4;" onclick="appendValue('0')">0</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 写真アップロード
+    const fileInput = document.getElementById('file-input');
+    const preview = document.getElementById('preview');
+    const uploadBtn = document.getElementById('upload-btn');
+
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                preview.src = event.target.result;
+                preview.style.display = 'block';
+                uploadBtn.textContent = '写真を変更';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // 電卓
+    const resultInput = document.getElementById('result');
+    let isCalculated = false;
+
+    function appendValue(value) {
+        if (resultInput.value === '0' && value !== '.' || isCalculated) {
+            if (isCalculated && ['+', '-', '*', '/'].includes(value)) {
+                isCalculated = false;
+            } else {
+                resultInput.value = '';
+                isCalculated = false;
+            }
+        }
+        resultInput.value += value;
+    }
+
+    function clearDisplay() {
+        resultInput.value = '0';
+        isCalculated = false;
+    }
+
+    function calculate() {
+        try {
+            const calcResult = new Function('return ' + resultInput.value)();
+            // 小数点第4位までに制限（割り切れない対策）
+            resultInput.value = Math.round(calcResult * 10000) / 10000;
+            isCalculated = true;
+        } catch (error) {
+            resultInput.value = 'Error';
+            isCalculated = true;
+        }
+    }
+
+    // 電卓の答えを名前に割り振る機能
+    function sendToPlayer(playerId) {
+        const currentResult = resultInput.value;
+        if (currentResult !== 'Error') {
+            document.getElementById(playerId).textContent = currentResult;
+        }
+    }
+</script>
+
+</body>
+</html>
